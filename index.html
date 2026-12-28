@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAT6 – Fan Prototype | Nonoubek Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <div id="logo">GAT6</div>
+    <div id="info">
+      <div>WASD – chodzenie</div>
+      <div>SHIFT – bieg</div>
+      <div>E – wsiądź / wyjdź z auta</div>
+      <div>SPACE – skok</div>
+      <div>Mysz – kamera</div>
+    </div>
+    <div id="speed">0 km/h</div>
+  </div>
+
+  <div id="loading">
+    <div class="loader"></div>
+    <div class="loading-text">Ładowanie Leonidy...</div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
