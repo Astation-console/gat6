@@ -2,7 +2,8 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>GAT6 – Fan Prototype | Nonoubek Studio</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
@@ -12,14 +13,22 @@
 <body>
   <div id="ui">
     <div id="logo">GAT6</div>
-    <div id="info">
-      <div>WASD – chodzenie</div>
-      <div>SHIFT – bieg</div>
-      <div>E – wsiądź / wyjdź z auta</div>
-      <div>SPACE – skok</div>
-      <div>Mysz – kamera</div>
-    </div>
     <div id="speed">0 km/h</div>
+
+    <!-- Mobile Controls -->
+    <div id="mobile-controls">
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-stick"></div>
+        </div>
+      </div>
+
+      <div id="action-buttons">
+        <button id="btn-run" class="action-btn">RUN</button>
+        <button id="btn-jump" class="action-btn">JUMP</button>
+        <button id="btn-enter" class="action-btn">E</button>
+      </div>
+    </div>
   </div>
 
   <div id="loading">
