@@ -2,6 +2,8 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
 }
 
 body {
@@ -10,6 +12,9 @@ body {
   font-family: 'Inter', system-ui, sans-serif;
   color: white;
   user-select: none;
+  position: fixed;
+  width: 100%;
+  height: 100%;
 }
 
 #ui {
@@ -24,9 +29,9 @@ body {
 
 #logo {
   position: absolute;
-  top: 28px;
-  left: 32px;
-  font-size: 42px;
+  top: 20px;
+  left: 20px;
+  font-size: 32px;
   font-weight: 800;
   letter-spacing: -1px;
   background: linear-gradient(135deg, #ff2d75, #ff8c00, #00f5d4);
@@ -35,34 +40,104 @@ body {
   text-shadow: 0 0 40px rgba(255, 45, 117, 0.4);
 }
 
-#info {
-  position: absolute;
-  bottom: 32px;
-  left: 32px;
-  background: rgba(10, 10, 20, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 16px 22px;
-  font-size: 13px;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.85);
-}
-
 #speed {
   position: absolute;
-  bottom: 32px;
-  right: 32px;
-  font-size: 28px;
+  top: 20px;
+  right: 20px;
+  font-size: 20px;
   font-weight: 600;
   background: rgba(10, 10, 20, 0.75);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 12px 22px;
+  border-radius: 12px;
+  padding: 8px 16px;
   color: #00f5d4;
 }
 
+/* ===== MOBILE CONTROLS ===== */
+#mobile-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#joystick-zone {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  width: 140px;
+  height: 140px;
+  pointer-events: auto;
+}
+
+#joystick-base {
+  width: 140px;
+  height: 140px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  position: relative;
+  backdrop-filter: blur(8px);
+}
+
+#joystick-stick {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.05s ease-out;
+}
+
+#action-buttons {
+  position: absolute;
+  bottom: 40px;
+  right: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.action-btn {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(20, 20, 30, 0.7);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.action-btn:active,
+.action-btn.active {
+  background: rgba(255, 45, 117, 0.6);
+  border-color: #ff2d75;
+  transform: scale(0.94);
+}
+
+#btn-enter {
+  background: rgba(0, 245, 212, 0.25);
+  border-color: rgba(0, 245, 212, 0.5);
+}
+
+#btn-enter:active {
+  background: rgba(0, 245, 212, 0.5);
+}
+
+/* Loading */
 #loading {
   position: fixed;
   inset: 0;
@@ -98,4 +173,11 @@ body {
   font-size: 15px;
   color: rgba(255, 255, 255, 0.6);
   letter-spacing: 1px;
+}
+
+/* Desktop fallback - hide mobile controls on large screens if wanted */
+@media (min-width: 900px) and (pointer: fine) {
+  #mobile-controls {
+    /* keep them visible for now so it works everywhere */
+  }
 }
