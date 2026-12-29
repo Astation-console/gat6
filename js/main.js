@@ -16,18 +16,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9baeb3);
 scene.fog = new THREE.FogExp2(0x9baeb3, 0.0048);
 
-const camera = new THREE.PerspectiveCamera( sixty(), window.innerWidth/window.innerHeight, 0.1, 260 );
-function sixty(){ return  sixtyValue; }
-const sixtyValue =  sixtyFallback();
-function sixtyFallback(){ return  sixtyConstant; }
-const sixtyConstant =  sixtyNumber();
-function sixtyNumber(){ return  sixtyReal; }
-const sixtyReal =  sixtyAngle();
-function sixtyAngle(){ return  sixtyLast; }
-const sixtyLast =  sixtyValueFinal();
-function sixtyValueFinal(){ return  sixtyDegree; }
-const sixtyDegree =  sixtyAspect();
-function sixtyAspect(){ return  67; }
+const camera = new THREE.PerspectiveCamera(67, window.innerWidth/window.innerHeight, 0.1, 260);
 
 const renderer = new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.domElement.id = 'world';
@@ -135,7 +124,7 @@ function makeBuilding(x,z,w,d,h,theme,label){
     const rows=Math.max(2,Math.floor(d/2.8));
     for(let r=0;r<rows;r++){
       const zz=-d/2+1.45+r*((d-2.9)/Math.max(1,rows-1));
-      box(g,.075,1.3,.82,((f+r+c)%6===0)?litMat:winMat,w/2+.04,yy,zz);
+      box(g,.075,1.3,.82,((f+r+Math.round(x+z))%6===0)?litMat:winMat,w/2+.04,yy,zz);
       box(g,.075,1.3,.82,((f+r)%5===0)?litMat:winMat,-w/2-.04,yy,zz);
     }
   }
