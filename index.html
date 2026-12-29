@@ -1,50 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>GAT6 – Fan Prototype | Nonoubek Studio</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090d12">
+  <meta name="description" content="Leonida Nights — niezależna, przeglądarkowa gra 3D w otwartym mieście.">
+  <title>LEONIDA NIGHTS — Open City</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
-  <div id="ui">
-    <div id="logo">GAT6</div>
-    <div id="speed">0 km/h</div>
+  <div id="game">
+    <div id="vignette"></div>
+    <div id="boot" class="screen">
+      <div class="boot-mark">LN<span>/</span>06</div>
+      <div class="loader"><i></i></div>
+      <p>ŁADOWANIE LEONIDA</p>
+    </div>
 
-    <!-- Mobile Controls -->
-    <div id="mobile-controls">
-      <div id="joystick-zone">
-        <div id="joystick-base">
-          <div id="joystick-stick"></div>
+    <section id="main-menu" class="screen menu-screen">
+      <div class="menu-top"><span class="brand">NORTHLINE <b>INTERACTIVE</b></span><span class="menu-version">BUILD 0.9.6 · WEB EDITION</span></div>
+      <div class="menu-copy">
+        <p class="eyebrow"><span class="live-dot"></span> A SMALL OPEN CITY EXPERIENCE</p>
+        <h1>LEONIDA<br><em>NIGHTS</em></h1>
+        <p class="menu-desc">Miasto nie zasypia. Silnik już pracuje.<br>Wskocz za kółko i poznaj nocną stronę wybrzeża.</p>
+        <button id="play-button" class="primary-button"><span>ROZPOCZNIJ GRĘ</span><b>↗</b></button>
+        <div class="menu-footnote">JEDNO MIASTO. TWOJE ZASADY. ZERO EKRANÓW ŁADOWANIA.</div>
+      </div>
+      <div class="menu-bottom"><span>LEONIDA COUNTY</span><span>28° 32' N&nbsp;&nbsp; 80° 36' W</span><span>© NORTHLINE 2026</span></div>
+      <div class="menu-orb"></div>
+    </section>
+
+    <section id="pause-screen" class="screen pause-screen hidden">
+      <div class="pause-card">
+        <p class="eyebrow">LEONIDA NIGHTS / PAUZA</p>
+        <h2>ZWOLNIJ<br><em>NA CHWILĘ.</em></h2>
+        <button id="resume-button" class="primary-button"><span>WRÓĆ DO GRY</span><b>↗</b></button>
+        <p class="pause-help">ESC / P — WZNÓW</p>
+      </div>
+    </section>
+
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="mission-card glass">
+          <div class="mission-head"><span class="live-dot"></span><span id="mission-kicker">AKTUALNE ZADANIE</span><span class="mission-id">01</span></div>
+          <div id="mission-title">ZBIERZ TORBĘ</div>
+          <p id="mission-detail">Podejdź do oznaczonego miejsca.</p>
+        </div>
+        <div class="hud-right">
+          <div class="clock glass"><span class="clock-small">LEONIDA</span><strong id="clock">22:18</strong></div>
+          <div class="minimap-wrap glass"><canvas id="minimap" width="160" height="160"></canvas><span class="map-label">DOWNTOWN</span></div>
         </div>
       </div>
+      <div class="hud-bottom">
+        <div class="location-tag"><span class="location-dot"></span><span id="location-name">OCEAN DRIVE</span></div>
+        <div class="speed-card glass"><div class="speed-number"><strong id="speed">000</strong><span>KM/H</span></div><div class="speed-line"><i id="speed-fill"></i></div><div class="gear" id="gear">ON FOOT</div></div>
+      </div>
+      <div id="interaction-hint" class="interaction-hint hidden"><kbd>E</kbd><span id="interaction-text">WEJDŹ DO AUTA</span></div>
+      <div id="toast" class="toast"></div>
+      <button id="pause-button" class="pause-button" aria-label="Pauza">Ⅱ</button>
+    </div>
 
-      <div id="action-buttons">
-        <button id="btn-run" class="action-btn">RUN</button>
-        <button id="btn-jump" class="action-btn">JUMP</button>
-        <button id="btn-enter" class="action-btn">E</button>
+    <div id="mobile-controls" class="hidden">
+      <div id="stick-zone" class="stick-zone"><div id="stick-base" class="stick-base"><div id="stick-knob" class="stick-knob"></div></div><span class="stick-caption">RUCH</span></div>
+      <div id="look-zone" class="look-zone"><span>ROZGLĄDAJ SIĘ</span></div>
+      <div class="action-stack">
+        <button id="jump-button" class="action-button">SKOK</button>
+        <button id="run-button" class="action-button">BIEG</button>
+        <button id="use-button" class="action-button action-main">AKCJA</button>
       </div>
     </div>
   </div>
-
-  <div id="loading">
-    <div class="loader"></div>
-    <div class="loading-text">Ładowanie Leonidy...</div>
-  </div>
-
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
-    }
-  }
-  </script>
-
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
