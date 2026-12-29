@@ -13,8 +13,8 @@ const ui = {
 };
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9baeb3);
-scene.fog = new THREE.FogExp2(0x9baeb3, 0.0048);
+scene.background = new THREE.Color(0x101b2a);
+scene.fog = new THREE.FogExp2(0x101b2a, 0.0058);
 
 const camera = new THREE.PerspectiveCamera(67, window.innerWidth/window.innerHeight, 0.1, 260);
 
@@ -28,9 +28,9 @@ renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = false;
 $('game').prepend(renderer.domElement);
 
-const hemi = new THREE.HemisphereLight(0xc9e2e8,0x29302c,2.0);
+const hemi = new THREE.HemisphereLight(0x8198b8,0x14191c,1.05);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffe6c1,2.2);
+const sun = new THREE.DirectionalLight(0xffb77d,.78);
 sun.position.set(-38,70,25);
 scene.add(sun);
 const cityGlow = new THREE.PointLight(0x5ca7a9,70,100,2);
@@ -38,7 +38,7 @@ cityGlow.position.set(-16,20,-13);
 scene.add(cityGlow);
 
 const mats = {
-  asphalt:new THREE.MeshStandardMaterial({color:0x273238,roughness:.96}),
+  asphalt:new THREE.MeshStandardMaterial({color:0x182329,roughness:.68,metalness:.08}),
   sidewalk:new THREE.MeshStandardMaterial({color:0x8a8e88,roughness:1}),
   concrete:new THREE.MeshStandardMaterial({color:0x6d7777,roughness:.95}),
   grass:new THREE.MeshStandardMaterial({color:0x52654d,roughness:1}),
