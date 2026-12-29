@@ -241,7 +241,7 @@ function buildCity(){
   makeBuilding(-49,17,12,14,17,'res','HOTEL');
   makeBuilding(48,17,12,13,13,'shop','AUTO');
   makeBuilding(47,-48,13,12,10,'shop','FUEL');
-  makePark();
+  // Keep the park module available without placing it over the downtown buildings.
   makeHarbor();
   // Small service station canopy and pumps.
   box(scene,12,.35,8,mat(0xd6d0bb),-46,.12,-45);
