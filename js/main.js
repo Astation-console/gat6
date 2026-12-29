@@ -368,6 +368,71 @@ beam.position.set(-17,2.65,7);scene.add(beam);
 const playerCar=buildCar(0x287a87);
 playerCar.position.set(-5,0,10);playerCar.rotation.y=-.4;scene.add(playerCar);
 const carState={x:-5,z:10,yaw:-.4,speed:0,steer:0};
+const traffic=[];
+function spawnTraffic(axis,lane,offset,color,direction=1){
+  const vehicle=buildCar(color);
+  const state={vehicle,axis,lane,offset,direction,speed:4.2+traffic.length*.65};
+  if(axis==='z'){vehicle.position.set(lane,0,offset);vehicle.rotation.y=direction>0?Math.PI:0;}
+  else{vehicle.position.set(offset,0,lane);vehicle.rotation.y=direction>0?Math.PI/2:-Math.PI/2;}
+  scene.add(vehicle);
+  for(const side of [-1,1]){
+    const lamp=new THREE.PointLight(0xffe6bd,.8,11,2);
+    lamp.position.set(side*.62,.95,-2.05);vehicle.add(lamp);
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),mats.windowLit);
+    glow.position.set(side*.67,.9,-2.2);vehicle.add(glow);
+  }
+  traffic.push(state);
+}
+spawnTraffic('z',-34,-52,0xc25b4b,1);
+spawnTraffic('z',34,48,0x597c83,-1);
+spawnTraffic('x',-34,-52,0xb4a06b,-1);
+spawnTraffic('x',34,52,0x536d58,1);
+function updateTraffic(dt){
+  for(const t of traffic){
+    t.offset+=t.speed*t.direction*dt;
+    if(t.offset>57)t.offset=-57;
+    if(t.offset< -57)t.offset=57;
+    if(t.axis==='z'){t.vehicle.position.set(t.lane,0,t.offset);t.vehicle.rotation.y=t.direction>0?Math.PI:0;}
+    else{t.vehicle.position.set(t.offset,0,t.lane);t.vehicle.rotation.y=t.direction>0?Math.PI/2:-Math.PI/2;}
+    for(const wheel of t.vehicle.userData.wheels)wheel.rotation.x-=t.speed*dt*1.7;
+  }
+}
+const pedestrians=[];
+function makePedestrian(x,z,color,phase=0){
+  const root=new THREE.Group(),rig=new THREE.Group();root.add(rig);
+  const skinTone=mat(0xb77f60,.9),shirtMat=mat(color,.9),trousers=mat(0x252c32,.95);
+  box(rig,.48,.62,.28,shirtMat,0,1.08,0);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),skinTone);head.position.set(0,1.55,0);rig.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.195,10,6,0,Math.PI*2,0,Math.PI*.52),mat(0x211b19));
+  hairCap.position.copy(head.position);hairCap.position.y+=.045;rig.add(hairCap);
+  const legs=[],arms=[];
+  for(const side of [-1,1]){
+    const leg=new THREE.Group();leg.position.set(side*.14,.78,0);rig.add(leg);
+    const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.35,3,6),trousers);thigh.position.y=-.22;leg.add(thigh);
+    box(leg,.17,.12,.28,mat(0x171d20),0,-.48,-.04);legs.push(leg);
+    const arm=new THREE.Group();arm.position.set(side*.31,1.32,0);rig.add(arm);
+    const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.34,3,6),shirtMat);limb.position.y=-.2;arm.add(limb);arms.push(arm);
+  }
+  root.position.set(x,0,z);scene.add(root);
+  pedestrians.push({root,legs,arms,phase,originX:x,originZ:z});
+}
+makePedestrian(-39,-17,0x9a6d55,0);
+makePedestrian(-39,18,0x486b7a,1.7);
+makePedestrian(39,-17,0x7d8c55,3.2);
+makePedestrian(39,18,0x8c5a6e,4.6);
+makePedestrian(12,-40,0x6a728b,2.1);
+function updatePedestrians(dt,elapsed){
+  for(const p of pedestrians){
+    const t=elapsed*.72+p.phase;
+    p.root.position.x=p.originX+Math.sin(t)*2.1;
+    p.root.position.z=p.originZ+Math.cos(t*.7)*1.3;
+    p.root.rotation.y=Math.atan2(Math.cos(t)*1.5,-Math.sin(t)*1.5);
+    const stride=Math.sin(t*5)*.42;
+    p.legs[0].rotation.x=stride;p.legs[1].rotation.x=-stride;
+    p.arms[0].rotation.x=-stride*.65;p.arms[1].rotation.x=stride*.65;
+  }
+}
+
 const carGlow=new THREE.PointLight(0x65e5df,1.2,6,2);carGlow.position.set(-5,.8,10);scene.add(carGlow);
 function setRing(x,z,color=0xd8ff69){
   ring.position.set(x,.15,z);beam.position.set(x,2.65,z);ringMat.color.setHex(color);ringMat.emissive.setHex(color);
@@ -695,6 +760,8 @@ function animate(){
   if(running){
     if(mode==='foot')updateFoot(dt);else updateCar(dt);
     updateMissionObjects(dt,elapsed);
+    updateTraffic(dt);
+    updatePedestrians(dt,elapsed);
     updateCamera(dt);
     updateHUD(dt);
   } else {
