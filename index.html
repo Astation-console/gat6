@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#090d12">
   <meta name="description" content="Leonida Nights — niezależna, przeglądarkowa gra 3D w otwartym mieście.">
-  <title>LEONIDA NIGHTS — Open City</title>
+  <title>LEONIDA NIGHTS — Free Roam</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="./css/style.css">
   <script type="importmap">
@@ -30,14 +30,14 @@
       <div class="menu-copy">
         <p class="eyebrow"><span class="live-dot"></span> A SMALL OPEN CITY EXPERIENCE</p>
         <h1>LEONIDA<br><em>NIGHTS</em></h1>
-        <p class="menu-desc">Miasto nie zasypia. Silnik już pracuje.<br>Wskocz za kółko i poznaj nocną stronę wybrzeża.</p>
+        <p class="menu-desc">Miasto nie zasypia. Wyjdź na ulice.<br>Spaceruj, odkrywaj dzielnice i obserwuj mieszkańców.</p>
         <button id="play-button" class="primary-button"><span>ROZPOCZNIJ GRĘ</span><b>↗</b></button>
         <div class="control-legend">
           <span><kbd>W A S D</kbd> RUCH</span>
           <span><kbd>SHIFT</kbd> BIEG</span>
-          <span><kbd>E</kbd> AKCJA / AUTO</span>
+          <span><kbd>MYSZ</kbd> / DOTYK — KAMERA</span>
           <span><kbd>SPACJA</kbd> SKOK</span>
-          <p>TELEFON: LEWY JOYSTICK = RUCH · PRAWY OBSZAR = KAMERA · PRZYCISKI = AKCJE</p>
+          <p>TELEFON: LEWY JOYSTICK = RUCH · PRZECIĄGNIJ PO PRAWEJ = ROZGLĄDANIE SIĘ</p>
         </div>
         <div class="menu-footnote">JEDNO MIASTO. TWOJE ZASADY. ZERO EKRANÓW ŁADOWANIA.</div>
       </div>
@@ -57,9 +57,9 @@
     <div id="hud" class="hidden">
       <div class="hud-top">
         <div class="mission-card glass">
-          <div class="mission-head"><span class="live-dot"></span><span id="mission-kicker">AKTUALNE ZADANIE</span><span class="mission-id">01</span></div>
-          <div id="mission-title">ZBIERZ TORBĘ</div>
-          <p id="mission-detail">Podejdź do oznaczonego miejsca.</p>
+          <div class="mission-head"><span class="live-dot"></span><span id="mission-kicker">FREE ROAM</span><span class="mission-id">01</span></div>
+          <div id="mission-title">SWOBODNA EKSPLORACJA</div>
+          <p id="mission-detail">Bez misji. Odkrywaj miasto we własnym tempie.</p>
         </div>
         <div class="hud-right">
           <div class="clock glass"><span class="clock-small">LEONIDA</span><strong id="clock">22:18</strong></div>
@@ -70,7 +70,7 @@
         <div class="location-tag"><span class="location-dot"></span><span id="location-name">OCEAN DRIVE</span></div>
         <div class="speed-card glass"><div class="speed-number"><strong id="speed">000</strong><span>KM/H</span></div><div class="speed-line"><i id="speed-fill"></i></div><div class="gear" id="gear">ON FOOT</div></div>
       </div>
-      <div id="interaction-hint" class="interaction-hint hidden"><kbd>E</kbd><span id="interaction-text">WEJDŹ DO AUTA</span></div>
+      <div id="interaction-hint" class="interaction-hint hidden"><kbd>E</kbd><span id="interaction-text">ZWIEDZAJ MIASTO</span></div>
       <div id="toast" class="toast"></div>
       <button id="pause-button" class="pause-button" aria-label="Pauza">Ⅱ</button>
     </div>
@@ -81,7 +81,7 @@
       <div class="action-stack">
         <button id="jump-button" class="action-button">SKOK</button>
         <button id="run-button" class="action-button">BIEG</button>
-        <button id="use-button" class="action-button action-main">AKCJA</button>
+        <button id="use-button" class="action-button action-main">INFO</button>
       </div>
     </div>
   </div>
