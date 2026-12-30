@@ -514,9 +514,10 @@ function updateFoot(dt){
   if(playerPosition.y<=0){playerPosition.y=0;verticalVelocity=0;onGround=true;}
   playerRoot.position.copy(playerPosition);
   if(playerCharacterMixer){
-    const nextMode=inputLen>.08?'walk':'idle';
+    const nextMode=inputLen>.08?(sprint?'run':'walk'):'idle';
     if(nextMode!==playerActionMode){
       if(nextMode==='walk'&&playerWalkAction){if(playerIdleAction)playerIdleAction.fadeOut(.2);if(playerRunAction)playerRunAction.fadeOut(.2);playerWalkAction.reset().fadeIn(.2).play();}
+      if(nextMode==='run'&&(playerRunAction||playerWalkAction)){if(playerIdleAction)playerIdleAction.fadeOut(.2);if(playerWalkAction)playerWalkAction.fadeOut(.2);(playerRunAction||playerWalkAction).reset().fadeIn(.2).play();}
       if(nextMode==='idle'&&playerIdleAction){if(playerWalkAction)playerWalkAction.fadeOut(.2);if(playerRunAction)playerRunAction.fadeOut(.2);playerIdleAction.reset().fadeIn(.2).play();}
       playerActionMode=nextMode;
     }
