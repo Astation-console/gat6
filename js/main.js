@@ -68,7 +68,7 @@ let moveInput = {x:0,y:0}, lookPointer = null, stickPointer = null;
 let jumpQueued = false, sprintHeld = false;
 const keys = Object.create(null);
 const playerVelocity = new THREE.Vector3();
-const playerPosition = new THREE.Vector3(-10,0,7);
+const playerPosition = new THREE.Vector3(-12,0,6.05);
 let verticalVelocity = 0, onGround = true;
 const PLAYER_RADIUS = .43;
 const worldTarget = new THREE.Vector3();
@@ -142,9 +142,10 @@ function makeBuilding(x,z,w,d,h,theme,label){
     const bounds=new THREE.Box3().setFromObject(model);
     const size=new THREE.Vector3();bounds.getSize(size);
     const center=new THREE.Vector3();bounds.getCenter(center);
-    const sx=w/Math.max(.01,size.x),sy=h/Math.max(.01,size.y),sz=d/Math.max(.01,size.z);
-    model.scale.set(sx,sy,sz);
-    model.position.set(-center.x*sx,-bounds.min.y*sy,-center.z*sz);
+    // Preserve the GLB's proportions: never stretch a building independently on X/Y/Z.
+    const uniformScale=Math.min(w/Math.max(.01,size.x),h/Math.max(.01,size.y),d/Math.max(.01,size.z));
+    model.scale.setScalar(uniformScale);
+    model.position.set(-center.x*uniformScale,-bounds.min.y*uniformScale,-center.z*uniformScale);
     model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material)o.material=o.material.clone();}});
     anchor.add(model);
     if(label)makeSign(anchor,label,0,Math.min(h-1.2,4.2),d*.51,Math.min(w*.8,6),.75,theme==='hotel'?'#ff8b79':'#d8ff6a');
@@ -380,9 +381,10 @@ beam.position.set(-17,2.65,7);scene.add(beam);
 
 const pedestrians=[];
 const pedestrianMixers=[];
-// Khronos glTF Sample Asset: CesiumMan (real skinned GLB mesh, not procedural boxes).
-const characterUrl='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb';
-let characterTemplate=null,characterClips=[],playerCharacterMixer=null,playerWalkAction=null,playerIdleAction=null,playerActionMode='idle';
+// CC0 realistic human GLB with seven locomotion clips (idle, walk, jog, run, etc.).
+// The source is a textured human character, not the grey technical CesiumMan mannequin.
+const characterUrl='https://www.innerscene.com/api/library/locomotion-collection-jordan-3d-person-animated-911f1584/download';
+let characterTemplate=null,characterClips=[],playerCharacterMixer=null,playerWalkAction=null,playerIdleAction=null,playerRunAction=null,playerActionMode='idle';
 function fitCharacter(model,targetHeight=1.76){
   model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model);
@@ -399,7 +401,7 @@ function makeAnimatedPedestrian(x,z,phase=0,variant=0){
   fitCharacter(model,1.72+(variant%3)*.035);
   root.add(model);root.position.set(x,0,z);scene.add(root);
   const mixer=new THREE.AnimationMixer(model);
-  const walk=characterClips.find(c=>c.name.toLowerCase().includes('walk'))||characterClips[0];
+  const walk=characterClips.find(c=>c.name.toLowerCase().includes('relaxed walk'))||characterClips.find(c=>c.name.toLowerCase().includes('walk'))||characterClips[0];
   if(walk)mixer.clipAction(walk).play();
   pedestrianMixers.push(mixer);
   pedestrians.push({root,phase,originX:x,originZ:z});
@@ -418,9 +420,11 @@ gltfLoader.load(characterUrl,gltf=>{
   if(characterClips.length){
     playerCharacterMixer=new THREE.AnimationMixer(playerModel);
     const idle=characterClips.find(c=>c.name.toLowerCase().includes('idle'));
-    const walk=characterClips.find(c=>c.name.toLowerCase().includes('walk'));
+    const walk=characterClips.find(c=>c.name.toLowerCase().includes('relaxed walk'))||characterClips.find(c=>c.name.toLowerCase().includes('walk'));
+    const run=characterClips.find(c=>c.name.toLowerCase().includes('run'));
     if(idle)playerIdleAction=playerCharacterMixer.clipAction(idle);
     if(walk)playerWalkAction=playerCharacterMixer.clipAction(walk);
+    if(run)playerRunAction=playerCharacterMixer.clipAction(run);
     if(playerIdleAction)playerIdleAction.play();
     else if(playerWalkAction)playerWalkAction.play();
   }
@@ -512,8 +516,8 @@ function updateFoot(dt){
   if(playerCharacterMixer){
     const nextMode=inputLen>.08?'walk':'idle';
     if(nextMode!==playerActionMode){
-      if(nextMode==='walk'&&playerWalkAction){if(playerIdleAction)playerIdleAction.fadeOut(.2);playerWalkAction.reset().fadeIn(.2).play();}
-      if(nextMode==='idle'&&playerIdleAction){if(playerWalkAction)playerWalkAction.fadeOut(.2);playerIdleAction.reset().fadeIn(.2).play();}
+      if(nextMode==='walk'&&playerWalkAction){if(playerIdleAction)playerIdleAction.fadeOut(.2);if(playerRunAction)playerRunAction.fadeOut(.2);playerWalkAction.reset().fadeIn(.2).play();}
+      if(nextMode==='idle'&&playerIdleAction){if(playerWalkAction)playerWalkAction.fadeOut(.2);if(playerRunAction)playerRunAction.fadeOut(.2);playerIdleAction.reset().fadeIn(.2).play();}
       playerActionMode=nextMode;
     }
     playerCharacterMixer.update(dt);
