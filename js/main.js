@@ -128,8 +128,9 @@ function makeBuilding(x,z,w,d,h,theme,label){
     const bounds=new THREE.Box3().setFromObject(model);
     const size=new THREE.Vector3();bounds.getSize(size);
     const center=new THREE.Vector3();bounds.getCenter(center);
-    model.position.set(-center.x,-bounds.min.y,-center.z);
-    model.scale.set(w/Math.max(.01,size.x),h/Math.max(.01,size.y),d/Math.max(.01,size.z));
+    const sx=w/Math.max(.01,size.x),sy=h/Math.max(.01,size.y),sz=d/Math.max(.01,size.z);
+    model.scale.set(sx,sy,sz);
+    model.position.set(-center.x*sx,-bounds.min.y*sy,-center.z*sz);
     model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material)o.material=o.material.clone();}});
     anchor.add(model);
     if(label)makeSign(anchor,label,0,Math.min(h-1.2,4.2),d*.51,Math.min(w*.8,6),.75,theme==='hotel'?'#ff8b79':'#d8ff6a');
