@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $ = (id) => document.getElementById(id);
@@ -103,7 +105,12 @@ function makeSign(parent,label,x,y,z,w=4,h=1.05,color='#d8ff6a'){
   const glow=new THREE.PointLight(color==='#ff776e'?0xff655c:0xb9ed63,1.7,8,2);
   glow.position.set(x,y,z+.7); parent.add(glow);
 }
-const gltfLoader = new GLTFLoader();
+const ktx2Loader = new KTX2Loader()
+  .setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/basis/')
+  .detectSupport(renderer);
+const gltfLoader = new GLTFLoader()
+  .setKTX2Loader(ktx2Loader)
+  .setMeshoptDecoder(MeshoptDecoder);
 const cityModelCache = new Map();
 const cityModelBase = 'https://hidencod.github.io/tge-assets/';
 function loadCityModel(path){
