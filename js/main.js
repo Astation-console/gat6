@@ -347,15 +347,6 @@ buildLeg(legL);buildLeg(legR);
 box(playerRig,.78,.08,.42,mat(0x202c30),0,.71,0);
 playerRig.scale.setScalar(1);
 playerRoot.position.copy(playerPosition);
-  if(playerCharacterMixer){
-    const nextMode=inputLen>.08?'walk':'idle';
-    if(nextMode!==playerActionMode){
-      if(nextMode==='walk'&&playerWalkAction){if(playerIdleAction)playerIdleAction.fadeOut(.2);playerWalkAction.reset().fadeIn(.2).play();}
-      if(nextMode==='idle'&&playerIdleAction){if(playerWalkAction)playerWalkAction.fadeOut(.2);playerIdleAction.reset().fadeIn(.2).play();}
-      playerActionMode=nextMode;
-    }
-    playerCharacterMixer.update(dt);
-  }
 let walkPhase=0, playerSpeed=0;
 
 // Mission items and objective beacon.
@@ -406,7 +397,7 @@ gltfLoader.load(characterUrl,gltf=>{
   spawnPedestrianCrowd();
   const playerModel=SkeletonUtils.clone(characterTemplate);
   fitCharacter(playerModel,1.76);
-  playerModel.rotation.y=Math.PI;
+  playerModel.rotation.y=0;
   playerRoot.add(playerModel);playerRig.visible=false;
   if(characterClips.length){
     playerCharacterMixer=new THREE.AnimationMixer(playerModel);
@@ -502,6 +493,15 @@ function updateFoot(dt){
   playerPosition.y+=verticalVelocity*dt;
   if(playerPosition.y<=0){playerPosition.y=0;verticalVelocity=0;onGround=true;}
   playerRoot.position.copy(playerPosition);
+  if(playerCharacterMixer){
+    const nextMode=inputLen>.08?'walk':'idle';
+    if(nextMode!==playerActionMode){
+      if(nextMode==='walk'&&playerWalkAction){if(playerIdleAction)playerIdleAction.fadeOut(.2);playerWalkAction.reset().fadeIn(.2).play();}
+      if(nextMode==='idle'&&playerIdleAction){if(playerWalkAction)playerWalkAction.fadeOut(.2);playerIdleAction.reset().fadeIn(.2).play();}
+      playerActionMode=nextMode;
+    }
+    playerCharacterMixer.update(dt);
+  }
   playerSpeed=Math.hypot(playerVelocity.x,playerVelocity.z);
   if(inputLen>.05){
     playerRoot.rotation.y=Math.atan2(wx,wz);
