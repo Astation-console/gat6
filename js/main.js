@@ -112,11 +112,11 @@ const gltfLoader = new GLTFLoader()
   .setKTX2Loader(ktx2Loader)
   .setMeshoptDecoder(MeshoptDecoder);
 const cityModelCache = new Map();
-const cityModelBase = 'https://hidencod.github.io/tge-assets/';
+const cityModelBase = '';
 function loadCityModel(path){
   if(!cityModelCache.has(path)){
     cityModelCache.set(path,new Promise((resolve,reject)=>{
-      gltfLoader.load(cityModelBase+path,gltf=>resolve(gltf.scene),undefined,reject);
+      gltfLoader.load(path.startsWith('http')?path:cityModelBase+path,gltf=>resolve(gltf.scene),undefined,reject);
     }));
   }
   return cityModelCache.get(path);
@@ -124,10 +124,17 @@ function loadCityModel(path){
 let buildingIndex=0;
 function makeBuilding(x,z,w,d,h,theme,label){
   const high=h>=18;
+  // Quaternius CC0 GLB buildings, served as plain engine GLBs (no meshopt/KTX2 dependency).
   const variants=high
-    ? ['building-skyscraper-a.glb','building-skyscraper-b.glb','building-skyscraper-c.glb','building-skyscraper-d.glb','building-skyscraper-e.glb']
-    : ['building-a.glb','building-b.glb','building-c.glb','building-d.glb','building-e.glb','building-f.glb','building-g.glb','building-h.glb','building-i.glb','building-j.glb','building-k.glb','building-l.glb','building-m.glb','building-n.glb'];
-  const file='packs/city-kit-commercial/'+variants[buildingIndex++%variants.length];
+    ? [
+      'https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/engine/buildings__Building1_Large/buildings__Building1_Large.glb',
+      'https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/engine/buildings__Building2_Large/buildings__Building2_Large.glb'
+    ]
+    : [
+      'https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/engine/buildings__Building1_Small/buildings__Building1_Small.glb',
+      'https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/engine/buildings__Building2_Large/buildings__Building2_Large.glb'
+    ];
+  const file=variants[buildingIndex++%variants.length];
   const anchor=new THREE.Group();anchor.position.set(x,0,z);scene.add(anchor);
   addCollider(x,z,w/2+.5,d/2+.5,'building');
   loadCityModel(file).then(source=>{
@@ -373,7 +380,8 @@ beam.position.set(-17,2.65,7);scene.add(beam);
 
 const pedestrians=[];
 const pedestrianMixers=[];
-const characterUrl='https://tevy.dev/models/casual-walker/v1/lod1.glb';
+// Khronos glTF Sample Asset: CesiumMan (real skinned GLB mesh, not procedural boxes).
+const characterUrl='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CesiumMan/glTF-Binary/CesiumMan.glb';
 let characterTemplate=null,characterClips=[],playerCharacterMixer=null,playerWalkAction=null,playerIdleAction=null,playerActionMode='idle';
 function fitCharacter(model,targetHeight=1.76){
   model.updateMatrixWorld(true);
