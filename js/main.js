@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = {
@@ -101,42 +103,38 @@ function makeSign(parent,label,x,y,z,w=4,h=1.05,color='#d8ff6a'){
   const glow=new THREE.PointLight(color==='#ff776e'?0xff655c:0xb9ed63,1.7,8,2);
   glow.position.set(x,y,z+.7); parent.add(glow);
 }
-function makeBuilding(x,z,w,d,h,theme,label){
-  const g=new THREE.Group();
-  const palette = theme==='hotel'?[0x9a8b77,0x6b7775]:theme==='shop'?[0x727d7b,0x444f54]:theme==='res'?[0xb3a38b,0x7d8178]:[0x606d70,0x39464d];
-  const bodyMat=mat(palette[0],.9);
-  const base=box(g,w,h,d,bodyMat,0,h/2,0,true);
-  box(g,w+.35,.34,d+.35,mat(0x242e31),0,.17,0);
-  box(g,w+.5,.25,d+.5,mat(palette[1]),0,h-.12,0);
-  const floors=Math.max(2,Math.floor(h/3.15));
-  const cols=Math.max(2,Math.floor(w/2.45));
-  const winMat=new THREE.MeshStandardMaterial({color:0x42616b,roughness:.23,metalness:.35});
-  const litMat=mats.windowLit;
-  for(let f=0;f<floors;f++){
-    const yy=2.1+f*2.85;
-    for(let c=0;c<cols;c++){
-      const xx=-w/2+1.35+c*((w-2.7)/Math.max(1,cols-1));
-      const lit=((Math.round(x*3+z*2+f*7+c*11)%5)+5)%5===0;
-      const wm=lit?litMat:winMat;
-      box(g,.82,1.34,.075,wm,xx,yy,d/2+.042);
-      box(g,.82,1.34,.075,wm,xx,yy,-d/2-.042);
-    }
-    const rows=Math.max(2,Math.floor(d/2.8));
-    for(let r=0;r<rows;r++){
-      const zz=-d/2+1.45+r*((d-2.9)/Math.max(1,rows-1));
-      box(g,.075,1.3,.82,((f+r+Math.round(x+z))%6===0)?litMat:winMat,w/2+.04,yy,zz);
-      box(g,.075,1.3,.82,((f+r)%5===0)?litMat:winMat,-w/2-.04,yy,zz);
-    }
+const gltfLoader = new GLTFLoader();
+const cityModelCache = new Map();
+const cityModelBase = 'https://hidencod.github.io/tge-assets/';
+function loadCityModel(path){
+  if(!cityModelCache.has(path)){
+    cityModelCache.set(path,new Promise((resolve,reject)=>{
+      gltfLoader.load(cityModelBase+path,gltf=>resolve(gltf.scene),undefined,reject);
+    }));
   }
-  // Ground-floor storefront, canopy and door.
-  box(g,w*.72,1.2,.12,mat(0x172429),0,1.25,d/2+.11);
-  box(g,w*.78,.18,.75,mat(theme==='hotel'?0x394a4a:0xb3a27d),0,2.35,d/2+.35);
-  box(g,.95,2.05,.12,mat(0x243b42,.25,.25),w*.28,1.1,d/2+.15);
-  if(label) makeSign(g,label,0,h>13?h-2.2:3.3,d/2+.3,Math.min(w*.8,6),.85,theme==='hotel'?'#ff8b79':'#d8ff6a');
-  g.position.set(x,0,z); scene.add(g);
-  addCollider(x,z,w/2+.28,d/2+.28,'building');
+  return cityModelCache.get(path);
 }
-
+let buildingIndex=0;
+function makeBuilding(x,z,w,d,h,theme,label){
+  const high=h>=18;
+  const variants=high
+    ? ['building-skyscraper-a.glb','building-skyscraper-b.glb','building-skyscraper-c.glb','building-skyscraper-d.glb','building-skyscraper-e.glb']
+    : ['building-a.glb','building-b.glb','building-c.glb','building-d.glb','building-e.glb','building-f.glb','building-g.glb','building-h.glb','building-i.glb','building-j.glb','building-k.glb','building-l.glb','building-m.glb','building-n.glb'];
+  const file='packs/city-kit-commercial/'+variants[buildingIndex++%variants.length];
+  const anchor=new THREE.Group();anchor.position.set(x,0,z);scene.add(anchor);
+  addCollider(x,z,w/2+.5,d/2+.5,'building');
+  loadCityModel(file).then(source=>{
+    const model=source.clone(true);model.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(model);
+    const size=new THREE.Vector3();bounds.getSize(size);
+    const center=new THREE.Vector3();bounds.getCenter(center);
+    model.position.set(-center.x,-bounds.min.y,-center.z);
+    model.scale.set(w/Math.max(.01,size.x),h/Math.max(.01,size.y),d/Math.max(.01,size.z));
+    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(o.material)o.material=o.material.clone();}});
+    anchor.add(model);
+    if(label)makeSign(anchor,label,0,Math.min(h-1.2,4.2),d*.51,Math.min(w*.8,6),.75,theme==='hotel'?'#ff8b79':'#d8ff6a');
+  }).catch(err=>console.warn('City GLB load failed:',file,err));
+}
 function makeRoads(){
   box(scene,124,.12,124,mats.grass,0,-.16,0);
   for(const p of [-34,0,34]){
@@ -349,6 +347,15 @@ buildLeg(legL);buildLeg(legR);
 box(playerRig,.78,.08,.42,mat(0x202c30),0,.71,0);
 playerRig.scale.setScalar(1);
 playerRoot.position.copy(playerPosition);
+  if(playerCharacterMixer){
+    const nextMode=inputLen>.08?'walk':'idle';
+    if(nextMode!==playerActionMode){
+      if(nextMode==='walk'&&playerWalkAction){if(playerIdleAction)playerIdleAction.fadeOut(.2);playerWalkAction.reset().fadeIn(.2).play();}
+      if(nextMode==='idle'&&playerIdleAction){if(playerWalkAction)playerWalkAction.fadeOut(.2);playerIdleAction.reset().fadeIn(.2).play();}
+      playerActionMode=nextMode;
+    }
+    playerCharacterMixer.update(dt);
+  }
 let walkPhase=0, playerSpeed=0;
 
 // Mission items and objective beacon.
@@ -366,47 +373,60 @@ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,5,8,1,true),new THR
 beam.position.set(-17,2.65,7);scene.add(beam);
 
 const pedestrians=[];
-function makePedestrian(x,z,color,phase=0){
-  const root=new THREE.Group(),rig=new THREE.Group();root.add(rig);
-  const skinTone=mat(0xb77f60,.9),shirtMat=mat(color,.9),trousers=mat(0x252c32,.95);
-  box(rig,.48,.62,.28,shirtMat,0,1.08,0);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),skinTone);head.position.set(0,1.55,0);rig.add(head);
-  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.195,10,6,0,Math.PI*2,0,Math.PI*.52),mat(0x211b19));
-  hairCap.position.copy(head.position);hairCap.position.y+=.045;rig.add(hairCap);
-  const legs=[],arms=[];
-  for(const side of [-1,1]){
-    const leg=new THREE.Group();leg.position.set(side*.14,.78,0);rig.add(leg);
-    const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.35,3,6),trousers);thigh.position.y=-.22;leg.add(thigh);
-    box(leg,.17,.12,.28,mat(0x171d20),0,-.48,-.04);legs.push(leg);
-    const arm=new THREE.Group();arm.position.set(side*.31,1.32,0);rig.add(arm);
-    const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.34,3,6),shirtMat);limb.position.y=-.2;arm.add(limb);arms.push(arm);
-  }
-  root.position.set(x,0,z);scene.add(root);
-  pedestrians.push({root,legs,arms,phase,originX:x,originZ:z});
+const pedestrianMixers=[];
+const characterUrl='https://tevy.dev/models/casual-walker/v1/lod1.glb';
+let characterTemplate=null,characterClips=[],playerCharacterMixer=null,playerWalkAction=null,playerIdleAction=null,playerActionMode='idle';
+function fitCharacter(model,targetHeight=1.76){
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=new THREE.Vector3();bounds.getSize(size);
+  const scale=targetHeight/Math.max(.01,size.y);
+  model.scale.setScalar(scale);
+  model.position.y=-bounds.min.y*scale;
+  return model;
 }
-makePedestrian(-39,-17,0x9a6d55,0);
-makePedestrian(-39,18,0x486b7a,1.7);
-makePedestrian(39,-17,0x7d8c55,3.2);
-makePedestrian(39,18,0x8c5a6e,4.6);
-makePedestrian(12,-40,0x6a728b,2.1);
-makePedestrian(-8,-10,0x7d8c55,5.4); makePedestrian(8,-45,0x9a6d55,6.1);
-makePedestrian(45,-4,0x486b7a,7.2); makePedestrian(-45,40,0x8c5a6e,8.4);
-makePedestrian(4,45,0x6a728b,9.3); makePedestrian(28,-3,0xb17b50,10.2);
-makePedestrian(-28,3,0x637b8c,11.1); makePedestrian(4,-28,0x8a6c58,12.4);
-makePedestrian(-4,28,0x647c5d,13.2); makePedestrian(50,35,0x9a6d55,14.1);
-makePedestrian(-50,-37,0x786c91,15.3);
+function makeAnimatedPedestrian(x,z,phase=0,variant=0){
+  if(!characterTemplate)return;
+  const root=new THREE.Group();
+  const model=SkeletonUtils.clone(characterTemplate);
+  fitCharacter(model,1.72+(variant%3)*.035);
+  root.add(model);root.position.set(x,0,z);scene.add(root);
+  const mixer=new THREE.AnimationMixer(model);
+  const walk=characterClips.find(c=>c.name.toLowerCase().includes('walk'))||characterClips[0];
+  if(walk)mixer.clipAction(walk).play();
+  pedestrianMixers.push(mixer);
+  pedestrians.push({root,phase,originX:x,originZ:z});
+}
+function spawnPedestrianCrowd(){
+  const spots=[[-39,-17],[-39,18],[39,-17],[39,18],[12,-40],[-8,-10],[8,-45],[45,-4],[-45,40],[4,45],[28,-3],[-28,3],[4,-28],[-4,28],[50,35],[-50,-37],[-24,-31],[25,30],[-12,43],[13,-48],[43,8],[-44,-8],[20,42],[-20,-43]];
+  spots.forEach((p,i)=>makeAnimatedPedestrian(p[0],p[1],i*.73,i));
+}
+gltfLoader.load(characterUrl,gltf=>{
+  characterTemplate=gltf.scene;characterClips=gltf.animations||[];
+  spawnPedestrianCrowd();
+  const playerModel=SkeletonUtils.clone(characterTemplate);
+  fitCharacter(playerModel,1.76);
+  playerModel.rotation.y=Math.PI;
+  playerRoot.add(playerModel);playerRig.visible=false;
+  if(characterClips.length){
+    playerCharacterMixer=new THREE.AnimationMixer(playerModel);
+    const idle=characterClips.find(c=>c.name.toLowerCase().includes('idle'));
+    const walk=characterClips.find(c=>c.name.toLowerCase().includes('walk'));
+    if(idle)playerIdleAction=playerCharacterMixer.clipAction(idle);
+    if(walk)playerWalkAction=playerCharacterMixer.clipAction(walk);
+    if(playerIdleAction)playerIdleAction.play();
+    else if(playerWalkAction)playerWalkAction.play();
+  }
+},undefined,error=>console.error('CC0 character model failed to load:',error));
 function updatePedestrians(dt,elapsed){
   for(const p of pedestrians){
-    const t=elapsed*.72+p.phase;
-    p.root.position.x=p.originX+Math.sin(t)*2.1;
-    p.root.position.z=p.originZ+Math.cos(t*.7)*1.3;
-    p.root.rotation.y=Math.atan2(Math.cos(t)*1.5,-Math.sin(t)*1.5);
-    const stride=Math.sin(t*5)*.42;
-    p.legs[0].rotation.x=stride;p.legs[1].rotation.x=-stride;
-    p.arms[0].rotation.x=-stride*.65;p.arms[1].rotation.x=stride*.65;
+    const t=elapsed*.26+p.phase;
+    p.root.position.x=p.originX+Math.sin(t)*2.8;
+    p.root.position.z=p.originZ+Math.cos(t*.72)*1.8;
+    p.root.rotation.y=Math.atan2(Math.cos(t)*2.8,-Math.sin(t*.72)*1.3);
   }
+  for(const mixer of pedestrianMixers)mixer.update(dt);
 }
-
 const cityGlow2=new THREE.PointLight(0x65e5df,1.0,18,2);cityGlow2.position.set(12,5,12);scene.add(cityGlow2);
 function setRing(x,z,color=0xd8ff69){
   ring.position.set(x,.15,z);beam.position.set(x,2.65,z);ringMat.color.setHex(color);ringMat.emissive.setHex(color);
@@ -484,7 +504,7 @@ function updateFoot(dt){
   playerRoot.position.copy(playerPosition);
   playerSpeed=Math.hypot(playerVelocity.x,playerVelocity.z);
   if(inputLen>.05){
-    playerRoot.rotation.y=Math.atan2(wx,-wz);
+    playerRoot.rotation.y=Math.atan2(wx,wz);
     walkPhase+=dt*(sprint?13:9)*Math.max(.5,inputLen);
     const swing=Math.sin(walkPhase)*.72*(sprint?1.15:1);
     legL.rotation.x=swing;legR.rotation.x=-swing;
