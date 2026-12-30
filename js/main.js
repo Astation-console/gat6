@@ -365,38 +365,6 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.075,9,36),ringMat);ring.
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,5,8,1,true),new THREE.MeshBasicMaterial({color:0xd8ff69,transparent:true,opacity:.14,side:THREE.DoubleSide}));
 beam.position.set(-17,2.65,7);scene.add(beam);
 
-const playerCar=buildCar(0x287a87);
-playerCar.position.set(-5,0,10);playerCar.rotation.y=-.4;scene.add(playerCar);
-const carState={x:-5,z:10,yaw:-.4,speed:0,steer:0};
-const traffic=[];
-function spawnTraffic(axis,lane,offset,color,direction=1){
-  const vehicle=buildCar(color);
-  const state={vehicle,axis,lane,offset,direction,speed:4.2+traffic.length*.65};
-  if(axis==='z'){vehicle.position.set(lane,0,offset);vehicle.rotation.y=direction>0?Math.PI:0;}
-  else{vehicle.position.set(offset,0,lane);vehicle.rotation.y=direction>0?Math.PI/2:-Math.PI/2;}
-  scene.add(vehicle);
-  for(const side of [-1,1]){
-    const lamp=new THREE.PointLight(0xffe6bd,.8,11,2);
-    lamp.position.set(side*.62,.95,-2.05);vehicle.add(lamp);
-    const glow=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),mats.windowLit);
-    glow.position.set(side*.67,.9,-2.2);vehicle.add(glow);
-  }
-  traffic.push(state);
-}
-spawnTraffic('z',-34,-52,0xc25b4b,1);
-spawnTraffic('z',34,48,0x597c83,-1);
-spawnTraffic('x',-34,-52,0xb4a06b,-1);
-spawnTraffic('x',34,52,0x536d58,1);
-function updateTraffic(dt){
-  for(const t of traffic){
-    t.offset+=t.speed*t.direction*dt;
-    if(t.offset>57)t.offset=-57;
-    if(t.offset< -57)t.offset=57;
-    if(t.axis==='z'){t.vehicle.position.set(t.lane,0,t.offset);t.vehicle.rotation.y=t.direction>0?Math.PI:0;}
-    else{t.vehicle.position.set(t.offset,0,t.lane);t.vehicle.rotation.y=t.direction>0?Math.PI/2:-Math.PI/2;}
-    for(const wheel of t.vehicle.userData.wheels)wheel.rotation.x-=t.speed*dt*1.7;
-  }
-}
 const pedestrians=[];
 function makePedestrian(x,z,color,phase=0){
   const root=new THREE.Group(),rig=new THREE.Group();root.add(rig);
@@ -421,6 +389,12 @@ makePedestrian(-39,18,0x486b7a,1.7);
 makePedestrian(39,-17,0x7d8c55,3.2);
 makePedestrian(39,18,0x8c5a6e,4.6);
 makePedestrian(12,-40,0x6a728b,2.1);
+makePedestrian(-8,-10,0x7d8c55,5.4); makePedestrian(8,-45,0x9a6d55,6.1);
+makePedestrian(45,-4,0x486b7a,7.2); makePedestrian(-45,40,0x8c5a6e,8.4);
+makePedestrian(4,45,0x6a728b,9.3); makePedestrian(28,-3,0xb17b50,10.2);
+makePedestrian(-28,3,0x637b8c,11.1); makePedestrian(4,-28,0x8a6c58,12.4);
+makePedestrian(-4,28,0x647c5d,13.2); makePedestrian(50,35,0x9a6d55,14.1);
+makePedestrian(-50,-37,0x786c91,15.3);
 function updatePedestrians(dt,elapsed){
   for(const p of pedestrians){
     const t=elapsed*.72+p.phase;
@@ -433,7 +407,7 @@ function updatePedestrians(dt,elapsed){
   }
 }
 
-const carGlow=new THREE.PointLight(0x65e5df,1.2,6,2);carGlow.position.set(-5,.8,10);scene.add(carGlow);
+const cityGlow2=new THREE.PointLight(0x65e5df,1.0,18,2);cityGlow2.position.set(12,5,12);scene.add(cityGlow2);
 function setRing(x,z,color=0xd8ff69){
   ring.position.set(x,.15,z);beam.position.set(x,2.65,z);ringMat.color.setHex(color);ringMat.emissive.setHex(color);
   beam.material.color.setHex(color);
@@ -465,7 +439,7 @@ function setMission(stage){
 function showToast(message){
   ui.toast.textContent=message;ui.toast.classList.add('show');toastTimer=2.6;
 }
-setMission(0);
+ui.missionTitle.textContent='SWOBODNA EKSPLORACJA'; ui.missionDetail.textContent='Bez misji i pośpiechu. Odkrywaj ulice, wybrzeże i miasto.'; ui.missionKicker.textContent='FREE ROAM'; bagGroup.visible=false; bagGlow.visible=false; ring.visible=false; beam.visible=false;
 
 function dist2(a,b){const dx=a.x-b.x,dz=a.z-b.z;return dx*dx+dz*dz;}
 function collides(x,z,r,ignoreKind){
@@ -484,46 +458,9 @@ function moveCircle(pos,dx,dz,r){
   const nz=pos.z+dz;
   if(!collides(pos.x,nz,r))pos.z=nz;
 }
-function nearestObject(){
-  if(mode==='car')return {type:'exit',distance:0};
-  const bagD=Math.sqrt(dist2(playerPosition,bagGroup.position));
-  const carD=Math.sqrt(dist2(playerPosition,playerCar.position));
-  if(missionStage===0&&bagD<2.7)return {type:'bag',distance:bagD};
-  if(carD<3.6)return {type:'car',distance:carD};
-  return null;
-}
-function interact(){
-  if(mode==='car'){
-    mode='foot';
-    playerRoot.visible=true;
-    playerPosition.set(carState.x+Math.cos(carState.yaw)*2.1,0,carState.z+Math.sin(carState.yaw)*2.1);
-    playerRoot.position.copy(playerPosition);
-    carState.speed=0;
-    showToast('WYSIADŁEŚ Z AUTA');
-    return;
-  }
-  const near=nearestObject();
-  if(!near){showToast('PODEJDŹ BLIŻEJ DO CELU');return;}
-  if(near.type==='bag'){
-    bagGroup.visible=false;bagGlow.visible=false;
-    setMission(1);
-    showToast('TORBA ZABRANA — TERAZ DO MARINY');
-    return;
-  }
-  if(near.type==='car'){
-    mode='car';playerRoot.visible=false;
-    carState.x=playerCar.position.x;carState.z=playerCar.position.z;
-    showToast('SIEDZISZ ZA KÓŁKIEM');
-  }
-}
-function updateHint(){
-  const near=nearestObject();
-  if(mode==='car'){
-    ui.hint.classList.remove('hidden');ui.hintText.textContent='WYSIĄDŹ Z AUTA';
-  } else if(near){
-    ui.hint.classList.remove('hidden');ui.hintText.textContent=near.type==='bag'?'ZABIERZ TORBĘ':'WEJDŹ DO AUTA';
-  } else ui.hint.classList.add('hidden');
-}
+function nearestObject(){ return null; }
+function interact(){ showToast('SWOBODNA EKSPLORACJA — ROZGLĄDAJ SIĘ I ODKRYWAJ MIASTO'); }
+function updateHint(){ ui.hint.classList.add('hidden'); }
 
 function updateFoot(dt){
   const ix=moveInput.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);
@@ -593,13 +530,7 @@ function updateCar(dt){
 const cameraTarget=new THREE.Vector3();
 const cameraPosition=new THREE.Vector3();
 function updateCamera(dt){
-  if(mode==='car'){
-    cameraTarget.set(carState.x,1.15,carState.z);
-    const distance=8.7;
-    cameraPosition.set(carState.x+Math.sin(carState.yaw+cameraYaw*.35)*distance,
-      3.2+cameraPitch*5,
-      carState.z+Math.cos(carState.yaw+cameraYaw*.35)*distance);
-  } else {
+  {
     cameraTarget.set(playerPosition.x,1.35+playerPosition.y,playerPosition.z);
     const distance=cameraDistance;
     const horizontal=Math.cos(cameraPitch)*distance;
@@ -622,7 +553,7 @@ function updateMissionObjects(dt,elapsed){
     bagGroup.position.y=.04+Math.sin(elapsed*2.2)*.06;
     bagGlow.intensity=2.1+Math.sin(elapsed*3)*.65;
   }
-  carGlow.intensity=1.0+Math.sin(elapsed*2.8)*.25;
+  cityGlow2.intensity=1.0+Math.sin(elapsed*1.1)*.12;
 }
 function drawMap(){
   const c=ui.map.getContext('2d'),w=ui.map.width,h=ui.map.height;
@@ -640,17 +571,9 @@ function drawMap(){
   }
   c.fillStyle='#267b83';c.fillRect(w*.76,0,w*.24,h);
   c.fillStyle='#c2aa7d';c.fillRect(w*.70,0,w*.06,h);
-  let target=null;
-  if(missionStage===0)target={x:-17,z:7};
-  else if(missionStage===1)target=destination;
-  if(target){
-    const tx=w/2+target.x/120*w,ty=h/2+target.z/120*h;
-    c.beginPath();c.arc(tx,ty,5,0,Math.PI*2);c.fillStyle='#d8ff69';c.fill();
-    c.beginPath();c.arc(tx,ty,9,0,Math.PI*2);c.strokeStyle='rgba(216,255,105,.6)';c.lineWidth=1;c.stroke();
-  }
-  const px=mode==='car'?carState.x:playerPosition.x,pz=mode==='car'?carState.z:playerPosition.z;
+  const px=playerPosition.x,pz=playerPosition.z;
   const mx=w/2+px/120*w,my=h/2+pz/120*h;
-  c.save();c.translate(mx,my);c.rotate(mode==='car'?carState.yaw:playerRoot.rotation.y);
+  c.save();c.translate(mx,my);c.rotate(playerRoot.rotation.y);
   c.fillStyle='#f6f7e9';c.beginPath();c.moveTo(0,-7);c.lineTo(5,6);c.lineTo(0,3);c.lineTo(-5,6);c.closePath();c.fill();c.restore();
   c.strokeStyle='rgba(222,239,222,.2)';c.lineWidth=2;c.strokeRect(1,1,w-2,h-2);
 }
@@ -660,10 +583,10 @@ function updateHUD(dt){
   gameMinutes+=dt*1.15;
   const kmh=Math.round(playerSpeed*3.6);
   ui.speed.textContent=String(kmh).padStart(3,'0');
-  ui.speedFill.style.width=Math.min(100,kmh/180*100)+'%';
-  ui.gear.textContent=mode==='car'?(carState.speed<-.3?'R':carState.speed<.3?'N':'D'):'ON FOOT';
+  ui.speedFill.style.width=Math.min(100,kmh/30*100)+'%';
+  ui.gear.textContent='ON FOOT';
   updateHint();
-  const x=mode==='car'?carState.x:playerPosition.x,z=mode==='car'?carState.z:playerPosition.z;
+  const x=playerPosition.x,z=playerPosition.z;
   ui.location.textContent=(x>35?'MARINA':Math.abs(x)<8?'DOWNTOWN':z>30?'PALM DISTRICT':'OCEAN DRIVE');
   drawMap();
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)ui.toast.classList.remove('show');}
@@ -760,7 +683,7 @@ function animate(){
   if(running){
     if(mode==='foot')updateFoot(dt);else updateCar(dt);
     updateMissionObjects(dt,elapsed);
-    updateTraffic(dt);
+    // Brak ruchu samochodowego w trybie eksploracji.
     updatePedestrians(dt,elapsed);
     updateCamera(dt);
     updateHUD(dt);
